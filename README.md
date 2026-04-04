@@ -13,7 +13,7 @@ Custom code action para HubSpot que:
 
 - HubSpot Workflow com ação de Custom Code
 - Secret configurado no workflow:
-  - `sequence` = token de app privado / access token
+  - `HUBSPOT_ACCESS_TOKEN` = token de app privado / access token
 - Seat compatível para uso de Sequences API
 - E-mail do remetente conectado no HubSpot
 
