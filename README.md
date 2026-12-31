@@ -19,8 +19,8 @@ Custom code action para HubSpot que:
 
 ## Inputs esperados
 
-- `sequenceId` (opcional)
-  - se não informado, usa o valor default definido no código
+- `sequenceId` (obrigatório, só números)
+  - sem ele, a ação para com `resultado = erro` e não inscreve ninguém
 
 ## Objeto esperado
 
@@ -28,17 +28,26 @@ Custom code action para HubSpot que:
 
 ## Saídas
 
+Todas as saídas vêm preenchidas em todos os casos. O que não se aplica vem vazio.
+
+- `resultado`: use este campo para ramificar o workflow
+  - `inscrito`: contato inscrito agora
+  - `ja_inscrito`: já estava em uma sequence
+  - `ignorado`: falta contato, proprietário, usuário ou e-mail
+  - `erro`: falha que precisa de atenção, explicada em `message`
+- `message`
 - `success`
 - `alreadyEnrolled`
 - `enrollmentId`
 - `currentEnrollmentId`
 - `currentSequenceId`
+- `sequenceId`
 - `dealId`
 - `contactId`
 - `ownerId`
 - `userId`
-- `senderEmail`
-- `message`
+
+As saídas antigas `senderEmail` e `status` foram removidas. Se algum passo do workflow usa uma delas, ajuste antes de trocar o código.
 
 ## Como funciona
 
@@ -51,9 +60,23 @@ O script usa o `objectId` do negócio inscrito no workflow, localiza o contato a
 - O secret não deve ser commitado no repositório
 - O `senderEmail` precisa estar conectado à conta HubSpot
 
+## Falhas e novas tentativas
+
+- **429 e 5xx:** o erro é relançado para o HubSpot executar a ação de novo
+- **Checagem de inscrição com falha:** a ação para, para nunca inscrever sem ter certeza. Só o 404 é tratado como "não inscrito"
+- **Demais erros:** saem como `resultado = erro`, com a etapa e o código HTTP
+
+## Testes
+
+Testado em servidor local simulado. Falta validar em uma conta de teste do HubSpot:
+
+- a resposta da API para um contato que nunca foi inscrito (o código espera 404)
+- a resposta para um contato que já terminou uma sequence
+
+Atenção: "Testar ação" no HubSpot executa de verdade e pode disparar a sequence. Use um contato com e-mail seu.
+
 ## Melhorias futuras
 
 - suportar múltiplos contatos associados
 - permitir seleção de contato principal
-- adicionar logs mais estruturados
 - migrar endpoints para a convenção date-based quando aplicável
